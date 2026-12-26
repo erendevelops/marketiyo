@@ -20,6 +20,7 @@ const stored = {
   geminiApiKey: '',
   geminiModel: 'gemini-2.0-flash',
   claudeBinary: 'claude',
+  agyBinary: 'agy',
   interfaceLanguage: 'tr',
   onboarded: false,
 };
@@ -70,6 +71,27 @@ describe('PUT /api/settings', () => {
     await PUT(put({ providerId: 'gemini', geminiModel: 'gemini-3.5-flash' }));
     expect(writeSettings).toHaveBeenCalledWith(
       expect.objectContaining({ geminiModel: 'gemini-3.5-flash' }),
+    );
+  });
+
+  it('saves agy provider, custom binary path, model, and effort', async () => {
+    const { PUT } = await import('@/app/api/settings/route');
+    const response = await PUT(
+      put({
+        providerId: 'agy',
+        agyBinary: '/Users/test/.local/bin/agy',
+        agyModel: 'gemini-helium-high',
+        agyEffort: 'high',
+      }),
+    );
+    expect(response.status).toBe(200);
+    expect(writeSettings).toHaveBeenCalledWith(
+      expect.objectContaining({
+        providerId: 'agy',
+        agyBinary: '/Users/test/.local/bin/agy',
+        agyModel: 'gemini-helium-high',
+        agyEffort: 'high',
+      }),
     );
   });
 

@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process';
+import { runCli, type CliRunner, type RunResult } from './cli-runner';
 import type {
   AvailabilityReport,
   CompletionResult,
@@ -7,85 +7,9 @@ import type {
   ProviderError,
 } from './types';
 
+export { killTree, type RunResult } from './cli-runner';
+
 type Options = { binary: string };
-
-export type RunResult = {
-  code: number | null;
-  stdout: string;
-  stderr: string;
-  timedOut: boolean;
-  spawnFailed: boolean;
-};
-
-/**
- * On Windows the child is cmd.exe, and killing it leaves the real claude
- * process running. taskkill /T takes the whole tree down with it.
- */
-export function killTree(
-  pid: number | undefined,
-  fallback: () => void,
-  platform: NodeJS.Platform = process.platform,
-  spawnFn: typeof spawn = spawn,
-): void {
-  if (platform !== 'win32' || pid === undefined) {
-    fallback();
-    return;
-  }
-  const killer = spawnFn('taskkill', ['/pid', String(pid), '/T', '/F'], { stdio: 'ignore' });
-  killer.on('error', fallback);
-}
-
-function run(binary: string, args: string[], input: string, timeoutMs: number): Promise<RunResult> {
-  return new Promise((resolve) => {
-    // Windows needs the shell to find claude.cmd, and the shell splits unquoted paths on spaces.
-    const command =
-      process.platform === 'win32' && binary.includes(' ') && !binary.startsWith('"')
-        ? `"${binary}"`
-        : binary;
-    const child = spawn(command, args, {
-      stdio: ['pipe', 'pipe', 'pipe'],
-      shell: process.platform === 'win32',
-    });
-
-    let stdout = '';
-    let stderr = '';
-    let timedOut = false;
-    let settled = false;
-
-    const finish = (result: RunResult) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      resolve(result);
-    };
-
-    const timer = setTimeout(() => {
-      timedOut = true;
-      killTree(child.pid, () => child.kill());
-      // The orphaned grandchild can hold the pipes open, so 'close' may never
-      // come. Settle now instead of waiting for it.
-      finish({ code: null, stdout, stderr, timedOut, spawnFailed: false });
-    }, timeoutMs);
-
-    child.stdout.on('data', (chunk) => {
-      stdout += String(chunk);
-    });
-    child.stderr.on('data', (chunk) => {
-      stderr += String(chunk);
-    });
-
-    child.on('error', (error) => {
-      finish({ code: null, stdout, stderr: `${stderr}${error.message}`, timedOut, spawnFailed: true });
-    });
-    child.on('close', (code) => {
-      finish({ code, stdout, stderr, timedOut, spawnFailed: false });
-    });
-
-    child.stdin.on('error', () => undefined);
-    child.stdin.write(input);
-    child.stdin.end();
-  });
-}
 
 
 /**
@@ -133,13 +57,10 @@ export function availabilityFrom(version: RunResult, ping: RunResult | null): Av
   return { available: true, detail: `${versionText}, giriş yapılmış` };
 }
 
-type Runner = typeof run;
-
-/**
- * Drives the locally installed Claude Code binary in headless print mode.
- * Uses the user's existing subscription login, so no API key is involved.
- */
-export function createClaudeCodeProvider({ binary, runner = run }: Options & { runner?: Runner }): Provider {
+export function createClaudeCodeProvider({
+  binary,
+  runner = runCli,
+}: Options & { runner?: CliRunner }): Provider {
   return {
     id: 'claude-code',
 

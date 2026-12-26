@@ -99,6 +99,7 @@ const tr: GuideSection[] = [
         kind: 'list',
         items: [
           'Claude Code: bilgisayarında kurulu olan komut satırı programı çalıştırılır. Mevcut Claude aboneliğinle giriş yapmışsındır, dolayısıyla ayrı bir API anahtarı gerekmez ve istek başına ek ücret çıkmaz.',
+          'Antigravity CLI (agy): bilgisayarında kurulu olan agy komut satırı programı yazdırma kipinde çalıştırılır. Mevcut Antigravity oturumunu kullanır, ayrı bir API anahtarı gerekmez.',
           'Gemini: Google sunucularına doğrudan bir ağ isteği gönderilir. Bunun için kendi API anahtarını girmen gerekir ve kullanım Google tarafından ücretlendirilir.',
         ],
       },
@@ -278,6 +279,7 @@ const en: GuideSection[] = [
         kind: 'list',
         items: [
           'Claude Code: the command line program installed on your machine is run. You are already logged in with your Claude subscription, so no separate API key is needed and there is no per-request charge.',
+          'Antigravity CLI (agy): the agy command line program installed on your machine is run in print mode. It uses your existing Antigravity login, so no API key is needed.',
           'Gemini: a network request goes straight to Google. You supply your own API key and Google bills the usage.',
         ],
       },
