@@ -8,12 +8,31 @@ export type RunResult = {
   spawnFailed: boolean;
 };
 
+export type RunCliOptions = {
+  shell?: boolean;
+};
+
 export type CliRunner = (
   binary: string,
   args: string[],
   input: string,
   timeoutMs: number,
+  options?: RunCliOptions,
 ) => Promise<RunResult>;
+
+export function resolveSpawnCommand(
+  binary: string,
+  options?: RunCliOptions,
+  platform: NodeJS.Platform = process.platform,
+): { command: string; shell: boolean } {
+  const shell = options?.shell ?? platform === 'win32';
+  // Windows needs the shell to find *.cmd shims, and the shell splits unquoted paths on spaces.
+  const command =
+    shell && platform === 'win32' && binary.includes(' ') && !binary.startsWith('"')
+      ? `"${binary}"`
+      : binary;
+  return { command, shell };
+}
 
 /**
  * On Windows the child is cmd.exe, and killing it leaves the real CLI
@@ -38,16 +57,13 @@ export function runCli(
   args: string[],
   input: string,
   timeoutMs: number,
+  options?: RunCliOptions,
 ): Promise<RunResult> {
   return new Promise((resolve) => {
-    // Windows needs the shell to find *.cmd shims, and the shell splits unquoted paths on spaces.
-    const command =
-      process.platform === 'win32' && binary.includes(' ') && !binary.startsWith('"')
-        ? `"${binary}"`
-        : binary;
+    const { command, shell } = resolveSpawnCommand(binary, options);
     const child = spawn(command, args, {
       stdio: ['pipe', 'pipe', 'pipe'],
-      shell: process.platform === 'win32',
+      shell,
     });
 
     let stdout = '';

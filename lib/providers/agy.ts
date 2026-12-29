@@ -66,12 +66,27 @@ export function agyAvailabilityFrom(
     }
     return { available: false, detail: `${label}: ${failure.message}` };
   }
+  if (ping.stdout.trim().length === 0) {
+    const stderrText = ping.stderr.trim();
+    if (stderrText) {
+      const failure = classifyAgyFailure(stderrText, '');
+      if (failure.code === 'auth') {
+        return { available: false, detail: AGY_LOGIN_HINT };
+      }
+      return { available: false, detail: `${label}: ${failure.message}` };
+    }
+    return {
+      available: false,
+      detail: `${label} yanıt vermedi (boş çıktı). agy sürümünü güncelle (1.1.1+) veya terminalde "agy" çalıştırıp oturumunu kontrol et.`,
+    };
+  }
   return { available: true, detail: `${label}, giriş yapılmış` };
 }
 
 /**
- * Drives the locally installed Antigravity CLI (`agy`) in headless print mode.
- * Uses the user's existing Antigravity login, so no API key is involved.
+ * Drives the locally installed Antigravity CLI (`agy`) in headless print mode
+ * by piping the prompt over stdin without a shell. Uses the user's existing
+ * Antigravity login, so no API key is involved.
  */
 export function createAgyProvider({
   binary,
@@ -79,11 +94,10 @@ export function createAgyProvider({
   effort,
   runner = runCli,
 }: Options & { runner?: CliRunner }): Provider {
-  function buildPrintArgs(prompt: string): string[] {
+  function buildPrintArgs(): string[] {
     const args = ['--output-format', 'text', '--disable-slash-commands'];
     if (model) args.push('--model', model);
     if (effort) args.push('--effort', effort);
-    args.push(`-p=${prompt}`);
     return args;
   }
 
@@ -91,19 +105,29 @@ export function createAgyProvider({
     id: 'agy',
 
     async isAvailable() {
-      const version = await runner(binary, ['--version'], '', 15_000);
+      const version = await runner(binary, ['--version'], '', 15_000, { shell: false });
       if (version.spawnFailed || version.code !== 0) return agyAvailabilityFrom(version, null);
-      const ping = await runner(binary, buildPrintArgs('Reply with OK.'), '', 90_000);
+      const ping = await runner(binary, buildPrintArgs(), 'Reply with OK.', 90_000, {
+        shell: false,
+      });
       return agyAvailabilityFrom(version, ping);
     },
 
     async complete(req: GenerateRequest): Promise<CompletionResult> {
-      const result = await runner(
-        binary,
-        buildPrintArgs(req.prompt),
-        '',
-        req.timeoutMs ?? 180_000,
-      );
+      // Piping an empty stdin without `-p` drops agy into its interactive TUI.
+      if (req.prompt.trim().length === 0) {
+        return {
+          ok: false,
+          error: {
+            code: 'transport',
+            message: 'Antigravity CLI (agy) için boş istem gönderilemez.',
+          },
+        };
+      }
+
+      const result = await runner(binary, buildPrintArgs(), req.prompt, req.timeoutMs ?? 180_000, {
+        shell: false,
+      });
 
       if (result.timedOut) {
         return {
@@ -124,8 +148,18 @@ export function createAgyProvider({
         return { ok: false, error: classifyAgyFailure(result.stderr, result.stdout) };
       }
 
-      if (LOGGED_OUT_PATTERN.test(result.stdout)) {
-        return { ok: false, error: classifyAgyFailure('', result.stdout) };
+      if (result.stdout.trim().length === 0) {
+        if (result.stderr.trim().length > 0) {
+          return { ok: false, error: classifyAgyFailure(result.stderr, '') };
+        }
+        return {
+          ok: false,
+          error: {
+            code: 'transport',
+            message:
+              'Antigravity CLI (agy) boş yanıt döndürdü. agy sürümünü güncelle (1.1.1+) veya terminalde oturumunu ve kotanı kontrol et.',
+          },
+        };
       }
 
       return { ok: true, raw: result.stdout };
