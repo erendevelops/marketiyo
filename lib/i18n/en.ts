@@ -74,6 +74,9 @@ export const en: Dictionary = {
   setupClaudeCode: 'Claude Code, with the subscription you already have',
   setupClaudeCodeHint:
     'Claude Code must be installed and logged in on this machine. No API key needed.',
+  setupAgy: 'Antigravity CLI (agy), with your existing account',
+  setupAgyHint:
+    'Antigravity CLI (agy) must be installed and logged in on this machine. No API key needed.',
   setupGemini: 'Gemini, with your own API key',
   setupGeminiHint: 'The key stays on this machine and is only ever sent to Google.',
   themeDark: 'Dark',
@@ -97,6 +100,20 @@ export const en: Dictionary = {
     'Usually "claude" is enough. If it is not found, enter the full path. where claude (Windows) or which claude (macOS, Linux) prints it.',
   setupClaudeCheckNote:
     'The test sends Claude a tiny request to confirm you are really logged in. It can take 10 to 30 seconds and uses a very small amount of your plan.',
+  setupAgyStepInstall:
+    'If Antigravity CLI (agy) is not installed, install it and configure your PATH:',
+  setupAgyStepLogin: 'Then log in with your account from a terminal:',
+  setupAgyStepRestart:
+    'If you just installed it, restart the app from a new terminal so the updated PATH is picked up.',
+  setupAgyBinary: 'agy command',
+  setupAgyBinaryHint:
+    'Usually "agy" is enough. If it is not found, enter the full path. where agy (Windows) or which agy (macOS, Linux) prints it.',
+  setupAgyModel: 'Model',
+  setupAgyModelHint: 'Passed via the agy --model flag. Run "agy models" in a terminal to list available models.',
+  setupAgyEffort: 'Reasoning effort',
+  setupAgyEffortHint: 'Passed via the agy --effort flag (none, low, medium, high, xhigh, max).',
+  setupAgyCheckNote:
+    'The test sends agy a tiny request to confirm you are really logged in. It can take 10 to 30 seconds.',
   setupGeminiKey: 'API key',
   setupGeminiKeyHint: 'Free from Google AI Studio: aistudio.google.com/apikey',
   setupGeminiModel: 'Model',

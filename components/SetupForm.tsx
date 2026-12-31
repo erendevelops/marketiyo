@@ -7,8 +7,12 @@ import { Busy } from '@/components/Spinner';
 import { checkClass, inputClass, primaryButton, selectClass } from '@/components/fields';
 import { t } from '@/lib/i18n';
 import {
+  agyEffortLevels,
+  agyModels,
+  defaultAgyModel,
   defaultGeminiModel,
   geminiModels,
+  type AgyEffort,
   type ProviderId,
   type RedactedSettings,
 } from '@/lib/schema';
@@ -64,10 +68,16 @@ export function SetupForm({ initial, projectDir: rawProjectDir }: Props) {
   const [geminiApiKey, setGeminiApiKey] = useState('');
   const [geminiModel, setGeminiModel] = useState(initial.geminiModel);
   const [claudeBinary, setClaudeBinary] = useState(initial.claudeBinary);
+  const [agyBinary, setAgyBinary] = useState(initial.agyBinary);
+  const [agyModel, setAgyModel] = useState(initial.agyModel);
+  const [agyEffort, setAgyEffort] = useState<AgyEffort>(initial.agyEffort);
   // Keep a model saved by hand selectable even if it is not in the list.
   const modelOptions: string[] = (geminiModels as readonly string[]).includes(initial.geminiModel)
     ? [...geminiModels]
     : [...geminiModels, initial.geminiModel];
+  const agyModelOptions: string[] = (agyModels as readonly string[]).includes(initial.agyModel)
+    ? [...agyModels]
+    : [...agyModels, initial.agyModel];
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [verified, setVerified] = useState(false);
@@ -86,6 +96,11 @@ export function SetupForm({ initial, projectDir: rawProjectDir }: Props) {
       if (geminiApiKey) patch.geminiApiKey = geminiApiKey;
     }
     if (providerId === 'claude-code') patch.claudeBinary = claudeBinary.trim() || 'claude';
+    if (providerId === 'agy') {
+      patch.agyBinary = agyBinary.trim() || 'agy';
+      patch.agyModel = agyModel;
+      patch.agyEffort = agyEffort;
+    }
 
     const saved = await fetch('/api/settings', { method: 'PUT', body: JSON.stringify(patch) });
     if (!saved.ok) {
@@ -177,6 +192,70 @@ export function SetupForm({ initial, projectDir: rawProjectDir }: Props) {
             </label>
 
             <p className="text-xs text-neutral-500">{dict.setupClaudeCheckNote}</p>
+          </EngineOption>
+
+          <EngineOption
+            selected={providerId === 'agy'}
+            onSelect={() => setProviderId('agy')}
+            title={dict.setupAgy}
+            hint={dict.setupAgyHint}
+          >
+            <ol className="list-decimal space-y-2 pl-4 text-neutral-400">
+              <li>
+                {dict.setupAgyStepInstall} <code className={codeClass}>agy install</code>
+              </li>
+              <li>
+                {dict.setupAgyStepLogin} <code className={codeClass}>agy login</code>
+              </li>
+              <li>{dict.setupAgyStepRestart}</li>
+            </ol>
+
+            <label className="block">
+              <span className="mb-1 block text-neutral-300">{dict.setupAgyBinary}</span>
+              <input
+                className={`${inputClass} font-mono`}
+                value={agyBinary}
+                spellCheck={false}
+                onChange={(event) => setAgyBinary(event.target.value)}
+              />
+              <span className="mt-1 block text-xs text-neutral-500">{dict.setupAgyBinaryHint}</span>
+            </label>
+
+            <label className="block">
+              <span className="mb-1 block text-neutral-300">{dict.setupAgyModel}</span>
+              <select
+                className={`${selectClass} font-mono`}
+                value={agyModel}
+                onChange={(event) => setAgyModel(event.target.value)}
+              >
+                {agyModelOptions.map((model) => (
+                  <option key={model} value={model}>
+                    {model === defaultAgyModel
+                      ? `${model} (${dict.setupGeminiModelRecommended})`
+                      : model}
+                  </option>
+                ))}
+              </select>
+              <span className="mt-1 block text-xs text-neutral-500">{dict.setupAgyModelHint}</span>
+            </label>
+
+            <label className="block">
+              <span className="mb-1 block text-neutral-300">{dict.setupAgyEffort}</span>
+              <select
+                className={`${selectClass} font-mono`}
+                value={agyEffort}
+                onChange={(event) => setAgyEffort(event.target.value as AgyEffort)}
+              >
+                {agyEffortLevels.map((level) => (
+                  <option key={level} value={level}>
+                    {level}
+                  </option>
+                ))}
+              </select>
+              <span className="mt-1 block text-xs text-neutral-500">{dict.setupAgyEffortHint}</span>
+            </label>
+
+            <p className="text-xs text-neutral-500">{dict.setupAgyCheckNote}</p>
           </EngineOption>
 
           <EngineOption

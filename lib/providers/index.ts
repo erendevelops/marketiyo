@@ -1,4 +1,5 @@
 import { schemaByName, type Settings } from '@/lib/schema';
+import { createAgyProvider } from './agy';
 import { createClaudeCodeProvider } from './claude-code';
 import { createGeminiProvider } from './gemini';
 import { extractJson } from './json';
@@ -7,6 +8,7 @@ import type { GenerateRequest, GenerateResult, Provider } from './types';
 export * from './types';
 export { extractJson } from './json';
 export { createStubProvider } from './stub';
+export { createAgyProvider } from './agy';
 export { createClaudeCodeProvider } from './claude-code';
 export { createGeminiProvider } from './gemini';
 
@@ -73,6 +75,13 @@ export async function runWithRepair<T>(
 export function getProvider(settings: Settings): Provider {
   if (settings.providerId === 'gemini') {
     return createGeminiProvider({ apiKey: settings.geminiApiKey, model: settings.geminiModel });
+  }
+  if (settings.providerId === 'agy') {
+    return createAgyProvider({
+      binary: settings.agyBinary,
+      model: settings.agyModel,
+      effort: settings.agyEffort,
+    });
   }
   return createClaudeCodeProvider({ binary: settings.claudeBinary });
 }

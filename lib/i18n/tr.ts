@@ -72,6 +72,9 @@ export const tr = {
   setupClaudeCode: 'Claude Code, mevcut aboneliğinle',
   setupClaudeCodeHint:
     'Bilgisayarında Claude Code kurulu ve giriş yapılmış olmalı. API anahtarı gerekmez.',
+  setupAgy: 'Antigravity CLI (agy), mevcut hesabınla',
+  setupAgyHint:
+    'Bilgisayarında Antigravity CLI (agy) kurulu ve giriş yapılmış olmalı. API anahtarı gerekmez.',
   setupGemini: 'Gemini, kendi API anahtarınla',
   setupGeminiHint:
     'Anahtar yalnızca bu bilgisayarda saklanır ve sadece Google sunucularına gönderilir.',
@@ -95,6 +98,20 @@ export const tr = {
     'Çoğu zaman "claude" yeterli. Bulunamazsa tam yolunu yaz. Terminalde where claude (Windows) veya which claude (macOS, Linux) yolu gösterir.',
   setupClaudeCheckNote:
     'Sınama, girişin gerçekten yapıldığını görmek için Claude’a çok kısa bir istek gönderir. 10 ila 30 saniye sürebilir ve planından çok küçük bir kullanım düşer.',
+  setupAgyStepInstall:
+    'Antigravity CLI (agy) kurulu değilse kurulumunu tamamla ve PATH ayarını yap:',
+  setupAgyStepLogin: 'Kurduktan sonra bir terminalde hesabınla giriş yap:',
+  setupAgyStepRestart:
+    'Yeni kurduysan uygulamayı yeni bir terminalden yeniden başlat, böylece yeni PATH geçerli olur.',
+  setupAgyBinary: 'agy komutu',
+  setupAgyBinaryHint:
+    'Çoğu zaman "agy" yeterli. Bulunamazsa tam yolunu yaz. Terminalde where agy (Windows) veya which agy (macOS, Linux) yolu gösterir.',
+  setupAgyModel: 'Model',
+  setupAgyModelHint: 'agy --model bayrağı ile gönderilir. Mevcut modeller terminalde "agy models" ile listelenir.',
+  setupAgyEffort: 'Reasoning seviyesi',
+  setupAgyEffortHint: 'agy --effort bayrağı ile gönderilir (none, low, medium, high, xhigh, max).',
+  setupAgyCheckNote:
+    'Sınama, girişin gerçekten yapıldığını görmek için agy komutuna çok kısa bir istek gönderir. 10 ila 30 saniye sürebilir.',
   setupGeminiKey: 'API anahtarı',
   setupGeminiKeyHint: 'Google AI Studio’dan ücretsiz alınır: aistudio.google.com/apikey',
   setupGeminiModel: 'Model',
